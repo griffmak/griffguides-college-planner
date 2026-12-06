@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My college plan</title>
+<style>
+  /* Catalog version (2026-11-30): a copy of the referenced version in .. with a searchable college list first. */
+  :root { --line: #ccc; --soft: #555; --amber: #8a5300; --accent: #111; }
+  /* Colour switch: Plain is today's colours; the rest sit on white and grey, with no red or amber. */
+  :root[data-scheme="blue"] { --accent: #1d4ed8; --late: #172554; --tint: #dbeafe; }
+  :root[data-scheme="purple"] { --accent: #7c3aed; --late: #3b0764; --tint: #ede9fe; }
+  :root[data-scheme="blue-purple"] { --accent: #1d4ed8; --late: #4c1d95; --tint: #ede9fe; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: #111; font: 17px/1.45 system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 8px 0 20px; }
+  h2 { font-size: 1.1rem; margin: 0 0 4px; }
+  a { color: inherit; }
+  button, select, input { font: inherit; color: inherit; }
+
+  /* One quiet line per school, status right (GOV.UK task list). */
+  .schools li { padding: 0; }
+  .schools li:last-child { border-bottom: 1px solid var(--line); }
+  .line { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding: 12px 0; text-decoration: none; }
+  .title { text-decoration: underline; text-underline-offset: 3px; color: var(--accent); font-weight: 600; }
+  .second { display: block; font-size: .9rem; color: var(--soft); }
+  .second .strong { color: #111; } /* today's colour for a passed deadline, not the grey of the second line */
+  .num { font-weight: 700; min-width: 2ch; text-align: right; }
+  .line .pie { margin-top: 3px; }
+
+  /* Small pie that fills (Things). */
+  .pie { display: inline-block; flex: none; width: 18px; height: 18px; border: 2px solid var(--accent); border-radius: 50%; padding: 2px;
+         background: conic-gradient(var(--accent) var(--p), transparent 0) content-box; }
+  h1 .pie { margin-right: 10px; }
+
+  /* Hand-drawn line through a ticked item (after Codrops; written here). It repeats on every wrapped line.
+     ponytail: the line stretches in from the left rather than tracing the path; use an SVG per line if that reads wrong. */
+  input:checked ~ details .name {
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none' fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath vector-effect='non-scaling-stroke' d='M1 4.6C18 3 34 6.4 55 4.4S85 3.4 99 4'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M2 7C24 6 46 7.6 66 6.2S88 6.4 98 6'/%3E%3C/svg%3E") no-repeat left 55% / 100% .6em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; padding: 0 2px; margin: 0 -2px;
+  }
+  @media (prefers-reduced-motion: no-preference) { li.draw .name { animation: draw .45s ease-out; } }
+  @keyframes draw { from { background-size: 0% .6em; } }
+
+  /* "Changed since you last looked" label (GitHub). */
+  .changed { display: inline-block; border: 1px solid currentColor; border-radius: 3px; padding: 0 6px; color: #111; font-weight: 600; }
+  :root[data-scheme]:not([data-scheme="plain"]) .changed { background: var(--tint); color: var(--late); }
+
+  /* New schemes: passed dates are a darker shade, bold, with a small mark. */
+  :root[data-scheme]:not([data-scheme="plain"]) :is(.amber, .strong) { color: var(--late); font-weight: 700; }
+  :root[data-scheme]:not([data-scheme="plain"]) :is(.amber, .strong)::before { content: "◆ "; font-size: .75em; }
+  :root[data-scheme]:not([data-scheme="plain"]) :is(ul, .sec > summary) { --line: #d4d4d8; }
+  :root[data-scheme]:not([data-scheme="plain"]) body { background: #f1f2f4; }
+  :root[data-scheme]:not([data-scheme="plain"]) :is(.schools, .sec) { background: #fff; border-radius: 8px; padding-left: 12px; padding-right: 12px; }
+  :root[data-scheme]:not([data-scheme="plain"]) .schools li:first-child { border-top: 0; }
+  :root[data-scheme]:not([data-scheme="plain"]) .schools li:last-child { border-bottom: 0; }
+  :root[data-scheme]:not([data-scheme="plain"]) input { accent-color: var(--accent); }
+  .amber { color: var(--amber); font-weight: 700; }
+  .strong { font-weight: 700; }
+  .soft { color: var(--soft); }
+
+  .back { display: inline-block; padding: 6px 0; }
+  .cols { display: grid; gap: 24px; }
+  @media (min-width: 720px) {
+    .cols { grid-template-columns: 1fr 1fr; }
+    .upcoming { grid-column: 1; grid-row: 1; }
+    .todo { grid-column: 2; grid-row: 1; }
+  }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; gap: 10px; align-items: flex-start; border-top: 1px solid var(--line); padding: 10px 0; }
+  li input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; }
+  li details { flex: 1; min-width: 0; }
+  summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  .when { white-space: nowrap; }
+  .sub { grid-column: 1 / -1; font-size: .9rem; color: var(--soft); }
+  .detail { font-size: .9rem; color: var(--soft); overflow-wrap: anywhere; }
+  .detail p { margin: 8px 0 0; }
+  .section { margin-top: 28px; }
+  .sec > summary { display: block; padding: 6px 0; }
+  .sec > summary::before { content: "▸ "; }
+  .sec[open] > summary::before { content: "▾ "; }
+  .sec > summary h2 { display: inline; }
+
+  .setup .search { display: grid; gap: 4px; font-weight: 600; }
+  .setup .search input { width: 100%; max-width: 520px; padding: 8px 10px; font-weight: 400; }
+  .groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  .groups[hidden] { display: none; }
+  .groups button { padding: 6px 12px; background: #fff; border: 1px solid #767676; border-radius: 999px; cursor: pointer; }
+  .groups button[aria-pressed="true"] { background: #111; border-color: #111; color: #fff; font-weight: 600; }
+  .setup h2 { margin-top: 24px; }
+  .setup li label { flex: 1; display: flex; gap: 10px; align-items: flex-start; }
+  .setup li .soft { margin-left: auto; font-size: .9rem; white-space: nowrap; }
+  .setup .row { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .setup .row button { justify-self: start; margin-left: 30px; padding: 4px 10px; cursor: pointer; }
+  .setup .opts { display: grid; gap: 8px; padding-left: 30px; }
+  .setup .opts label { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 10px; }
+  .setup select { width: 100%; max-width: 420px; padding: 6px 8px; }
+  .all { display: block; padding: 6px 0; font-size: 1.1rem; font-weight: 600; color: var(--accent); text-underline-offset: 3px; }
+  .primary { margin-top: 20px; padding: 10px 20px; font-weight: 600; cursor: pointer; }
+
+  .proto { margin-top: 48px; border: 1px dashed #999; padding: 10px 14px; font-size: .85rem; color: var(--soft); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main>
+  <section id="setup" class="setup" hidden>
+    <h1>Find your colleges</h1>
+    <p>Pick the colleges you're applying to and how you're applying. Your plan updates every week from what you check off.</p>
+    <label class="search">Search by college name <input type="search" id="search" autocomplete="off"></label>
+    <div class="groups" id="groups" role="group" aria-label="College groups">
+      <button type="button" data-group="local" aria-pressed="true">NYC &amp; tri-state</button>
+      <button type="button" data-group="private" aria-pressed="false">Top private</button>
+      <button type="button" data-group="public" aria-pressed="false">Top public</button>
+    </div>
+    <p id="nomatch" role="status"></p>
+    <div id="catalog"></div>
+    <h2 id="mine" tabindex="-1"></h2>
+    <div id="colleges"></div>
+    <button class="primary" id="build">Build my plan</button>
+  </section>
+
+  <section id="planview" hidden>
+    <div id="view"></div>
+    <div class="proto" aria-label="Prototype controls">
+      <strong>Prototype controls</strong>
+      <label>Pretend today is <input type="date" id="today"></label>
+      <button id="change">Simulate: Syracuse moves Regular Decision to Dec 18</button>
+      <button id="reset">Start over</button>
+      <label>Colour <select id="scheme"><option value="plain">Plain</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="blue-purple">Blue with purple</option></select></label>
+      <span>Reloading the page counts as a new visit.</span>
+    </div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="labels.js"></script>
+<script src="plan.js"></script>
+<script src="catalog.js"></script>
+<script>
+const C = window.COLLEGES, L = window.LABELS, CA = window.COMMON_APP, KEY = "vg35-cat-v1";
+const SIM_CHANGE = { college: "syracuse", round: "Regular Decision", due_date: "2026-12-18" }; // simulated, no re-read
+const SHORT = { michigan: "Michigan", syracuse: "Syracuse", "john-jay": "John Jay" };
+let state = JSON.parse(localStorage.getItem(KEY) || "null") || { picks: {}, done: {}, changes: {}, visit: 1, today: "2026-11-28" };
+let doneOpen = false; // Done starts closed on every visit
+let todoClosed = {}; // To do reopens on reload, so urgent items never stay hidden
+let justTicked = null; // the line draws once, on the tick itself
+state.closed = state.closed || {}; // other closed sections are remembered, per card
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const md = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+function when(t) {
+  if (!t.date) return "";
+  if (t.kind === "suggested") return `suggested ${md(t.date)}`;
+  if (t.kind === "before") return `${t.passed ? "was " : ""}before ${md(t.date)}`;
+  return `${t.passed ? "was due" : "due"} ${md(t.date)}`;
+}
+
+function detail(t) {
+  return t.members.map(m => `<p><strong>${esc(SHORT[m.school])}</strong>${m.due_date ? ` · ${m.soft ? "suggested" : "due"} ${md(m.due_date)}` : ""}<br>
+    “${esc(m.name)}”<br>
+    <a href="${esc(m.source_url)}" target="_blank" rel="noopener">Official page ↗</a> · checked ${md(m.checked || window.CHECKED[m.school])}</p>`).join("");
+}
+
+function row(t, showSchools) {
+  const flags = [
+    t.isNew ? "<strong>NEW</strong>" : "",
+    t.was ? `<strong>it was ${md(t.was)}</strong>` : "",
+    t.reopened ? `<span class="changed">Changed since you last looked</span>` : "",
+    t.unconfirmed || (!t.checked && t.kind === "due" && t.passed) ? "check with the school" : "",
+  ].filter(Boolean);
+  const schools = showSchools && t.shared ? t.schools.map(s => SHORT[s]).join(", ") : "";
+  const sub = [schools ? esc(schools) : "", ...flags].filter(Boolean).join(" · ");
+  const late = !t.checked && t.passed;
+  return `<li${t.key === justTicked ? ' class="draw"' : ""}>
+    <input type="checkbox" data-task="${esc(t.key)}" aria-label="Done: ${esc(t.name)}"${t.checked ? " checked" : ""}>
+    <details><summary><span><span class="name">${esc(t.name)}</span></span>
+      <span class="when ${late ? (t.kind === "suggested" ? "amber" : "strong") : ""}">${when(t)}</span>
+      ${sub ? `<span class="sub">${sub}</span>` : ""}</summary>
+      <div class="detail">${detail(t)}</div></details>
+  </li>`;
+}
+
+function pie(c) {
+  return `<span class="pie" role="img" aria-label="${c.doneCount} of ${c.totalCount} done" style="--p:${c.totalCount ? c.doneCount / c.totalCount : 0}turn"></span>`;
+}
+
+function homeLine(c) {
+  const second = [
+    c.nextDue ? `<span>Next due: ${md(c.nextDue)}</span>` : "",
+    c.catchUp ? `<span class="amber">${c.catchUp} to catch up</span>` : "",
+    c.missed ? `<span class="strong">Deadline passed ${md(c.missed)}</span>` : "",
+    c.newCount ? `<span>${c.newCount} new</span>` : "",
+    c.changedCount ? `<span>${c.changedCount} changed</span>` : "",
+    c.allDone ? "<span>✓ All done</span>" : c.count ? "" : "<span>✓ Nothing to do</span>",
+  ].filter(Boolean).join(" · ");
+  return `<li><a class="line" href="#${c.key}">${pie(c)}<span><span class="title">${esc(c.name)}</span><span class="second">${second}</span></span><span class="num" aria-label="${c.count} to do">${c.count}</span></a></li>`;
+}
+
+function section(card, name, title, list, empty, showSchools) {
+  const key = `${card}|${name}`;
+  const open = name === "done" ? doneOpen : !(name === "todo" ? todoClosed : state.closed)[key];
+  return `<details class="sec ${name}" data-sec="${name}" data-key="${key}"${open ? " open" : ""}><summary><h2>${title}</h2></summary>
+    <ul>${list.map(t => row(t, showSchools)).join("") || (empty ? `<li class="soft">${empty}</li>` : "")}</ul></details>`;
+}
+
+function opened(c) {
+  const showSchools = c.key === "shared";
+  return `<a class="back" href="#">‹ Home</a><h1>${pie(c)}${esc(c.name)}</h1>
+    <div class="cols">
+      ${section(c.key, "todo", `To do (${c.count})`, c.todo, "Nothing to do", showSchools)}
+      ${section(c.key, "upcoming", `Upcoming (${c.upcomingCount})`, c.upcoming, "Nothing upcoming", showSchools)}
+    </div>
+    <div class="section">${section(c.key, "done", `Done${showSchools ? "" : ` for ${SHORT[c.key]}`} (${c.done.length})`, c.done, "", showSchools)}</div>
+    ${c.shared.length ? `<div class="section"><a class="all" href="#shared">What All Schools Need: ${c.shared.filter(t => t.checked).length} of ${c.shared.length} done</a></div>` : ""}`;
+}
+
+function render() {
+  const picked = Object.keys(state.picks).length > 0;
+  $("setup").hidden = picked; $("planview").hidden = !picked;
+  if (!picked) return;
+  see(C, L, state); save();
+  $("today").value = state.today;
+  $("scheme").value = document.documentElement.dataset.scheme = state.scheme || "plain";
+  const p = buildPlan(C, L, CA, state, state.today);
+  const c = p.cards.find(x => x.key === location.hash.slice(1));
+  $("view").innerHTML = c ? opened(c) : `<h1>My colleges</h1><ul class="schools">${p.cards.map(homeLine).join("")}</ul>`;
+  document.querySelectorAll("[data-sec]").forEach(d => d.ontoggle = () => {
+    if (d.dataset.sec === "done") doneOpen = d.open;
+    else (d.dataset.sec === "todo" ? todoClosed : state.closed)[d.dataset.key] = !d.open;
+    save();
+  });
+  document.querySelectorAll("[data-task]").forEach(cb => cb.onchange = () => {
+    check(state, p.tasks.find(t => t.key === cb.dataset.task), cb.checked);
+    justTicked = cb.checked ? cb.dataset.task : null;
+    save(); render(); justTicked = null;
+  });
+}
+
+// Front screen. Picks live here until "Build my plan", so searching and switching groups never loses them.
+const draft = {}; // key -> { round, program }
+let group = "local";
+
+function catalogRow(c) {
+  const ready = !!C[c.key];
+  return `<li><label><input type="checkbox" data-k="${c.key}"${draft[c.key] ? " checked" : ""}${ready ? "" : " disabled"}>
+    <span>${esc(c.name)}</span>${ready ? "" : `<span class="soft">Not ready yet</span>`}</label></li>`;
+}
+const list = colleges => colleges.length ? `<ul>${colleges.map(catalogRow).join("")}</ul>` : "";
+
+function renderCatalog() {
+  const q = $("search").value.trim(), found = q ? searchCatalog(q) : [];
+  $("groups").hidden = !!q;
+  $("nomatch").textContent = q && !found.length ? "We don't have this one yet. Check the college's website." : "";
+  document.querySelectorAll("[data-group]").forEach(b => b.setAttribute("aria-pressed", b.dataset.group === group));
+  const local = CATALOG.filter(c => c.local);
+  $("catalog").innerHTML = q ? list(found)
+    : group !== "local" ? list(CATALOG.filter(c => c.top === group))
+    : [...new Set(local.map(c => c.local))].map(a => `<h2>${esc(a)}</h2>${list(local.filter(c => c.local === a))}`).join("");
+}
+
+const ready = () => Object.keys(C).filter(k => draft[k]); // data.js order, as before
+
+function renderMine() {
+  $("mine").textContent = `Your colleges (${ready().length})`;
+  $("colleges").innerHTML = ready().map(k => {
+    const name = esc(C[k].college), progs = programsFor(C[k]), d = draft[k];
+    const option = (value, label, chosen) => `<option value="${esc(value)}"${value === chosen ? " selected" : ""}>${esc(label)}</option>`;
+    return `<div class="row">
+      <strong>${name}</strong>
+      <div class="opts">
+        <label>Applying <select data-r="${k}">${roundsFor(C[k]).map(r => option(r, r, d.round)).join("")}</select></label>
+        ${progs.length ? `<label>Program <select data-p="${k}">${option("", "Regular admission", d.program || "")}${progs.map(p => option(p, p, d.program)).join("")}</select></label>` : ""}
+      </div>
+      <button type="button" data-remove="${k}" aria-label="Remove ${name}">Remove</button></div>`;
+  }).join("");
+}
+
+$("search").oninput = renderCatalog;
+$("groups").onclick = e => { const b = e.target.closest("[data-group]"); if (b) { group = b.dataset.group; renderCatalog(); } };
+$("catalog").onchange = e => { // the list is not redrawn here, so keyboard focus stays on the box
+  const k = e.target.dataset.k, rounds = roundsFor(C[k]);
+  if (e.target.checked) draft[k] = { round: rounds.includes("Regular Decision") ? "Regular Decision" : rounds[0], program: null };
+  else delete draft[k];
+  renderMine();
+};
+$("colleges").onchange = e => {
+  const { r, p } = e.target.dataset;
+  if (r) draft[r].round = e.target.value;
+  if (p) draft[p].program = e.target.value || null;
+};
+$("colleges").onclick = e => {
+  const k = e.target.dataset.remove;
+  if (!k) return;
+  delete draft[k];
+  renderCatalog(); renderMine(); $("mine").focus();
+};
+renderCatalog(); renderMine();
+
+$("build").onclick = () => {
+  if (!ready().length) return alert("Pick at least one college to build your plan.");
+  state.picks = Object.fromEntries(ready().map(k => [k, draft[k]]));
+  location.hash = "";
+  render();
+};
+$("today").onchange = e => { state.today = e.target.value; save(); render(); };
+$("reset").onclick = () => { localStorage.removeItem(KEY); location.href = location.pathname; };
+$("scheme").onchange = e => { state.scheme = e.target.value; save(); render(); };
+$("change").onclick = () => {
+  const idx = C[SIM_CHANGE.college].items.findIndex(i => i.category === "deadline" && i.round === SIM_CHANGE.round && !i.program);
+  if (idx < 0) return alert("No matching deadline in the data.");
+  applyChange(C, state, `${SIM_CHANGE.college}:${idx}`, SIM_CHANGE.due_date);
+  save(); render();
+};
+window.onhashchange = () => { doneOpen = false; render(); window.scrollTo(0, 0); };
+
+if (Object.keys(state.picks).length) newVisit(state); // every reload is a new visit
+render();
+</script>
+</body>
+</html>
