@@ -1,4 +1,4 @@
-# GriffGuides Build 35: college application dashboard (prototype)
+# GriffGuides Build 34: college application dashboard (prototype)
 
 A prototype for a centralized college application dashboard for first-generation students. It is **in progress, not finished, and not released.** The prototype screens have not been judged by a real student. Follow the build at griffguidesai.com/projects/college-planner.
 
